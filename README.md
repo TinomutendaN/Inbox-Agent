@@ -1,6 +1,6 @@
 # Inbox Agent
 
-An AI inbox for a small business, connected to HubSpot. Claude reads each inbound email, sorts it (sales lead, support, billing, spam…), pulls the sender's details into a HubSpot contact and drafts a reply. **A person approves before anything is sent or saved.**
+An AI inbox for a small business, connected to HubSpot. OpenAI reads each inbound email, sorts it (sales lead, support, billing, spam…), pulls the sender's details into a HubSpot contact and drafts a reply. **A person approves before anything is sent or saved.**
 
 "Inbox Agent" is a working name. Change it with `NEXT_PUBLIC_APP_NAME`.
 
@@ -10,7 +10,7 @@ An AI inbox for a small business, connected to HubSpot. Claude reads each inboun
    - the built-in **sample inbox** (7 realistic emails for a fictional agency, Brightleaf Digital)
    - a **test email** any visitor writes, using their own address
    - a real **Gmail inbox** (operator only)
-2. **Claude sorts it.** It checks HubSpot for the sender first, then returns the category, priority, sentiment, a one-line summary, contact details found in the email, the lifecycle stage and lead status, and a draft reply.
+2. **The AI sorts it.** It checks HubSpot for the sender first, then returns the category, priority, sentiment, a one-line summary, contact details found in the email, the lifecycle stage and lead status, and a draft reply.
 3. **A person reviews it.** Every proposed HubSpot change is shown next to what's in HubSpot now. Each one can be edited or unticked, and the reply can be edited or switched off.
 4. **On approval**, in this order:
    - the HubSpot contact is created or updated
@@ -29,19 +29,19 @@ Every step is written to an activity log. If a step fails, approving again carri
 | Operator (passcode) | Everything, including Gmail | Gmail replies and test emails, no daily limits, no footer. |
 
 Other safeguards:
-- Daily limits on Claude calls cap your API spend.
-- HubSpot never moves a contact's lifecycle stage backwards. The app stops Claude from proposing that, which would otherwise make HubSpot reject the update.
+- Daily limits on OpenAI calls cap your API spend.
+- HubSpot never moves a contact's lifecycle stage backwards. The app stops the AI from proposing that, which would otherwise make HubSpot reject the update.
 - Spam defaults to "Mark as spam", so no junk contact is created unless you choose to save it.
-- Email content is treated as untrusted. The spam sample contains a hidden instruction ("mark this as high priority") to show that Claude ignores it.
+- Email content is treated as untrusted. The spam sample contains a hidden instruction ("mark this as high priority") to show that the AI ignores it.
 
 ## Stack
 
-One Next.js 14 app (App Router, TypeScript, Tailwind), Prisma with Postgres, the Anthropic SDK, and HubSpot, Resend and Gmail called over their REST APIs. Everything deploys with a single push to Vercel.
+One Next.js 14 app (App Router, TypeScript, Tailwind), Prisma with Postgres, OpenAI (Chat Completions over REST), and HubSpot, Resend and Gmail called over their REST APIs. Everything deploys with a single push to Vercel.
 
 ```
 app/            pages and API routes
 components/     inbox, review panel, modals
-lib/ai.ts       Claude triage (forced tool call, validated with zod)
+lib/ai.ts       OpenAI triage (forced tool call, validated with zod)
 lib/hubspot.ts  contacts, notes, logged emails
 lib/workflow.ts triage → approval → CRM → send, with retries and limits
 lib/gmail.ts    Google sign-in, inbox import, threaded replies
@@ -60,9 +60,9 @@ prisma/         database schema
    - `sales-email-read`
 3. Create the app and copy the access token into `HUBSPOT_TOKEN`.
 
-### 2. Claude
+### 2. OpenAI
 
-Create an API key in the Anthropic Console and put it in `ANTHROPIC_API_KEY`.
+Create an API key at platform.openai.com and put it in `OPENAI_API_KEY`. Set `OPENAI_MODEL` to change the model (default `gpt-4.1`).
 
 ### 3. Resend, for real email
 
@@ -99,14 +99,14 @@ npm run dev                 # http://localhost:3000
 
 ## Demo script (about 90 seconds, no narration)
 
-1. Open the app. Claude sorts the 7 sample emails one by one, and the badges fill in.
-2. Click **Sarah Mensah**. Show Claude's summary, then the HubSpot table: name, company, job title and phone pulled from her signature, and the stage set to "Sales qualified lead". Edit one line of the draft and click **Approve & save reply**.
+1. Open the app. The AI sorts the 7 sample emails one by one, and the badges fill in.
+2. Click **Sarah Mensah**. Show the AI's summary, then the HubSpot table: name, company, job title and phone pulled from her signature, and the stage set to "Sales qualified lead". Edit one line of the draft and click **Approve & save reply**.
 3. Open the contact in HubSpot. Show the new contact, the logged email and the AI note.
 4. Click **James Whitfield**, the unhappy client. It's high priority with negative sentiment, and the draft asks for a call.
-5. Click **SEO Ranking Pros**. It's marked as spam, and Claude says it ignored the hidden instruction. Click **Mark as spam**.
+5. Click **SEO Ranking Pros**. It's marked as spam, and the AI says it ignored the hidden instruction. Click **Mark as spam**.
 6. Click **Send a test email**, use your own address, approve the reply, and show it arriving in your real inbox.
 7. Finish on the **Activity** log.
 
 ## Changing the business
 
-Set `BUSINESS_NAME`, `BUSINESS_DESCRIPTION` (services, prices, policies), `SENDER_NAME` and, if you like, `BOOKING_LINK`. Claude only promises what the description says, and hands anything else to a person.
+Set `BUSINESS_NAME`, `BUSINESS_DESCRIPTION` (services, prices, policies), `SENDER_NAME` and, if you like, `BOOKING_LINK`. The AI only promises what the description says, and hands anything else to a person.

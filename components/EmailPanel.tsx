@@ -131,21 +131,21 @@ export default function EmailPanel({
         {email.status === "NEW" && (
           <div className="rounded-xl border border-lav-400/20 bg-lav-400/5 p-5 text-sm text-lav-200">
             {sorting ? (
-              <span className="flex items-center gap-2"><span className="spinner" /> Claude is reading this email, checking HubSpot and drafting a reply…</span>
+              <span className="flex items-center gap-2"><span className="spinner" /> The AI is reading this email, checking HubSpot and drafting a reply…</span>
             ) : aiOn ? (
               <div className="flex items-center justify-between gap-3">
-                <span>Waiting for Claude to sort this email.</span>
+                <span>Waiting for the AI to sort this email.</span>
                 <button className="btn-ghost" onClick={onRetriage}>Sort now</button>
               </div>
             ) : (
-              <span>Claude isn&apos;t connected, so this email can&apos;t be sorted yet.</span>
+              <span>The AI isn&apos;t connected, so this email can&apos;t be sorted yet.</span>
             )}
           </div>
         )}
 
         {email.summary && (
           <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/5 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-lav-300">Claude&apos;s read</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-lav-300">AI&apos;s read</p>
             <p className="mt-1.5 text-sm text-white">{email.summary}</p>
             {email.reasoning && <p className="mt-1.5 text-sm text-slate-400">{email.reasoning}</p>}
             <p className="mt-2 text-xs text-slate-500">Sentiment: {email.sentiment}</p>
@@ -234,7 +234,7 @@ export default function EmailPanel({
                 </div>
               ) : (
                 <p className="rounded-xl border border-ink-700/70 bg-ink-950/40 p-4 text-sm text-slate-400">
-                  {email.needsReply ? "No reply will be sent. Only HubSpot is updated." : "Claude suggests no reply for this email. Only HubSpot is updated."}
+                  {email.needsReply ? "No reply will be sent. Only HubSpot is updated." : "The AI suggests no reply for this email. Only HubSpot is updated."}
                 </p>
               )}
             </div>

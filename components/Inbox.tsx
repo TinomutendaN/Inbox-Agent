@@ -57,7 +57,7 @@ export default function Inbox() {
     }
   }, [load]);
 
-  // Claude sorts every new email one at a time, so you can watch the inbox organise itself.
+  // The AI sorts every new email one at a time, so you can watch the inbox organise itself.
   const runQueue = useCallback(async () => {
     if (running.current) return;
     running.current = true;
@@ -152,7 +152,7 @@ export default function Inbox() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ServicePill on={status?.services.ai} label="Claude" />
+          <ServicePill on={status?.services.ai} label="OpenAI" />
           <ServicePill on={status?.services.hubspot} label="HubSpot" />
           <ServicePill on={status?.services.email} label="Email sending" />
           {status?.isOperator && <ServicePill on={Boolean(status.services.gmailConnected)} label="Gmail" />}
@@ -172,7 +172,7 @@ export default function Inbox() {
       <section className="mt-5 grid gap-3 sm:grid-cols-4">
         {[
           ["1", "Email arrives", "From the sample inbox, your test email or Gmail"],
-          ["2", "Claude sorts it", "Category, priority, contact details and a draft reply"],
+          ["2", "AI sorts it", "Category, priority, contact details and a draft reply"],
           ["3", "A person approves", "Edit the reply and CRM changes, then approve"],
           ["4", "HubSpot and send", "Contact updated, email logged, reply delivered"],
         ].map(([n, title, text]) => (
@@ -194,7 +194,7 @@ export default function Inbox() {
           <Stat label="Saved to HubSpot" value={saved} accent="text-sky-200" />
           {sortingCount > 0 && (
             <div className="panel flex items-center gap-2 px-4 py-2 text-sm text-lav-200">
-              <span className="spinner" /> Claude is sorting {sortingCount} email{sortingCount === 1 ? "" : "s"}
+              <span className="spinner" /> The AI is sorting {sortingCount} email{sortingCount === 1 ? "" : "s"}
             </div>
           )}
         </div>
@@ -237,7 +237,7 @@ export default function Inbox() {
             onClick={() => {
               setSelected(null);
               triageFailed.current.clear();
-              action("reset", () => api("/api/demo/reset", { method: "POST" }), "Sample inbox restored. Claude will sort it again.");
+              action("reset", () => api("/api/demo/reset", { method: "POST" }), "Sample inbox restored. The AI will sort it again.");
             }}
           >
             {busy === "reset" ? <span className="spinner" /> : null} Reset sample inbox
@@ -247,7 +247,7 @@ export default function Inbox() {
 
       {!status?.services.ai && status && (
         <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
-          Claude isn&apos;t connected yet. Add <code>ANTHROPIC_API_KEY</code> to turn on sorting and drafting.
+          OpenAI isn&apos;t connected yet. Add <code>OPENAI_API_KEY</code> to turn on sorting and drafting.
         </div>
       )}
 
@@ -282,7 +282,7 @@ export default function Inbox() {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {sorting === e.id ? (
                       <span className="chip border-lav-400/30 bg-lav-400/10 text-lav-200">
-                        <span className="spinner" /> Claude is reading
+                        <span className="spinner" /> AI is reading
                       </span>
                     ) : (
                       <StatusBadge status={e.status} />
@@ -324,7 +324,7 @@ export default function Inbox() {
             setFilter("all");
             await load();
             setSelected(id);
-            setToast("Test email received. Claude is sorting it now.");
+            setToast("Test email received. The AI is sorting it now.");
           }}
         />
       )}

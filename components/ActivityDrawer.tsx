@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api, type Activity, timeAgo } from "./types";
 
 const KIND_LABEL: Record<string, string> = {
-  AI: "Claude",
+  AI: "AI",
   CRM: "HubSpot",
   SEND: "Email",
   HUMAN: "Person",
@@ -37,7 +37,7 @@ export default function ActivityDrawer({ onClose, onOpen }: { onClose: () => voi
             ✕
           </button>
         </div>
-        <p className="mb-4 text-sm text-slate-400">Every step Claude, HubSpot, the mailer and people took, newest first.</p>
+        <p className="mb-4 text-sm text-slate-400">Every step the AI, HubSpot, the mailer and people took, newest first.</p>
         {!items && <span className="spinner" />}
         {items?.length === 0 && <p className="text-sm text-slate-500">No activity yet.</p>}
         <ul className="space-y-3">

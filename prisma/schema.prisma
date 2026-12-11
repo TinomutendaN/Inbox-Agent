@@ -25,7 +25,7 @@ model Email {
   summary          String?
   reasoning        String?
   needsReply       Boolean    @default(true)
-  proposedContact  Json? // HubSpot properties Claude proposes
+  proposedContact  Json? // HubSpot properties the AI proposes
   currentContact   Json? // HubSpot properties at triage time
   hubspotContactId String?
   draftSubject     String?

@@ -19,9 +19,10 @@ export const config = {
     inboxEmail: process.env.INBOX_EMAIL || "hello@brightleaf.example.com",
   },
 
-  anthropic: {
-    apiKey: process.env.ANTHROPIC_API_KEY || "",
-    model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY || "",
+    model: process.env.OPENAI_MODEL || "gpt-4.1",
+    baseUrl: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, ""),
   },
 
   hubspot: {
@@ -56,7 +57,7 @@ export const config = {
 };
 
 export const features = {
-  ai: () => Boolean(config.anthropic.apiKey),
+  ai: () => Boolean(config.openai.apiKey),
   hubspot: () => Boolean(config.hubspot.token),
   resend: () => Boolean(config.resend.apiKey && config.resend.from),
   gmail: () => Boolean(config.google.clientId && config.google.clientSecret),

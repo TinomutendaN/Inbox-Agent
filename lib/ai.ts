@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { config } from "./config";
 import type { ContactProps } from "./fields";
@@ -60,10 +59,12 @@ const TriageSchema = z.object({
 
 export type Triage = z.infer<typeof TriageSchema>;
 
-const tool: Anthropic.Tool = {
+const tool = {
+  type: "function" as const,
+  function: {
   name: "record_triage",
   description: "Record how this inbound email should be sorted, how the CRM contact should change, and the draft reply.",
-  input_schema: {
+  parameters: {
     type: "object",
     properties: {
       category: { type: "string", enum: [...CATEGORIES] },
@@ -91,6 +92,7 @@ const tool: Anthropic.Tool = {
     },
     required: ["category", "priority", "sentiment", "summary", "reasoning", "needs_reply", "contact", "reply_subject", "reply_body"],
   },
+  },
 };
 
 function systemPrompt() {
@@ -117,22 +119,26 @@ export async function triageEmail(input: {
   body: string;
   existingContact: ContactProps | null;
 }): Promise<Triage> {
-  const client = new Anthropic({ apiKey: config.anthropic.apiKey });
-
   const crmContext = input.existingContact
     ? `This sender already exists in HubSpot with: ${JSON.stringify(input.existingContact)}`
     : "This sender is not in HubSpot yet.";
 
-  const message = await client.messages.create({
-    model: config.anthropic.model,
-    max_tokens: 1500,
-    system: systemPrompt(),
-    tools: [tool],
-    tool_choice: { type: "tool", name: "record_triage" },
-    messages: [
-      {
-        role: "user",
-        content: `${crmContext}
+  const res = await fetch(`${config.openai.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${config.openai.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.openai.model,
+      max_completion_tokens: 2000,
+      tools: [tool],
+      tool_choice: { type: "function", function: { name: "record_triage" } },
+      messages: [
+        { role: "system", content: systemPrompt() },
+        {
+          role: "user",
+          content: `${crmContext}
 
 <email>
 From: ${input.fromName} <${input.fromEmail}>
@@ -140,13 +146,28 @@ Subject: ${input.subject}
 
 ${input.body}
 </email>`,
-      },
-    ],
+        },
+      ],
+    }),
   });
 
-  const block = message.content.find((c) => c.type === "tool_use");
-  if (!block || block.type !== "tool_use") throw new Error("Claude did not return a triage result.");
-  const parsed = TriageSchema.safeParse(block.input);
-  if (!parsed.success) throw new Error("Claude returned a triage result in an unexpected shape.");
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`OpenAI request failed (${res.status}): ${detail.slice(0, 300)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: { message?: { tool_calls?: { function?: { name?: string; arguments?: string } }[] } }[];
+  };
+  const call = data.choices?.[0]?.message?.tool_calls?.find((c) => c.function?.name === "record_triage");
+  if (!call?.function?.arguments) throw new Error("The AI did not return a triage result.");
+  let args: unknown;
+  try {
+    args = JSON.parse(call.function.arguments);
+  } catch {
+    throw new Error("The AI returned a triage result that is not valid JSON.");
+  }
+  const parsed = TriageSchema.safeParse(args);
+  if (!parsed.success) throw new Error("The AI returned a triage result in an unexpected shape.");
   return parsed.data;
 }

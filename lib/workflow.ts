@@ -34,13 +34,13 @@ function errorMessage(err: unknown) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Triage: Claude reads the email and proposes everything. Nothing is  */
+/* Triage: the AI reads the email and proposes everything. Nothing is  */
 /* written to HubSpot or sent at this stage.                           */
 /* ------------------------------------------------------------------ */
 
 export async function runTriage(id: string, viewer: Viewer) {
   const email = await loadVisible(id, viewer);
-  if (!features.ai()) throw new WorkflowError("Add ANTHROPIC_API_KEY to turn on AI triage.", 503);
+  if (!features.ai()) throw new WorkflowError("Add OPENAI_API_KEY to turn on AI triage.", 503);
   if (!["NEW", "AWAITING_APPROVAL", "FAILED"].includes(email.status)) {
     throw new WorkflowError("This email has already been handled.");
   }

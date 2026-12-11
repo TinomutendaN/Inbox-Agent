@@ -68,7 +68,7 @@ export default function SimulateModal({ onClose, onCreated }: { onClose: () => v
         <div>
           <label className="label">Message</label>
           <textarea className="input min-h-[160px]" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={4000} />
-          <p className="mt-1 text-xs text-slate-500">Tip: add a signature with your job title, company and phone to watch Claude fill in the HubSpot contact.</p>
+          <p className="mt-1 text-xs text-slate-500">Tip: add a signature with your job title, company and phone to watch the AI fill in the HubSpot contact.</p>
         </div>
         {error && <p className="text-sm text-rose-300">{error}</p>}
         <div className="flex justify-end gap-2">
