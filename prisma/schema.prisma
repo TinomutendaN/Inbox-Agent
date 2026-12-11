@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Email {
+  id               String     @id @default(cuid())
+  source           String // SAMPLE | SIMULATED | GMAIL
+  externalId       String?    @unique // Gmail message id
+  threadId         String? // Gmail thread id
+  messageIdHeader  String? // RFC Message-ID, used to thread Gmail replies
+  fromName         String
+  fromEmail        String
+  subject          String
+  body             String
+  receivedAt       DateTime   @default(now())
+  status           String     @default("NEW") // NEW | AWAITING_APPROVAL | SENT | CRM_UPDATED | DISMISSED | FAILED
+  category         String?
+  priority         String?
+  sentiment        String?
+  summary          String?
+  reasoning        String?
+  needsReply       Boolean    @default(true)
+  proposedContact  Json? // HubSpot properties Claude proposes
+  currentContact   Json? // HubSpot properties at triage time
+  hubspotContactId String?
+  draftSubject     String?
+  draftBody        String?
+  finalSubject     String?
+  finalBody        String?
+  approvedBy       String?
+  approvedAt       DateTime?
+  crmSyncedAt      DateTime?
+  sentAt           DateTime?
+  deliveryNote     String?
+  error            String?
+  visitorId        String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  activities       Activity[]
+
+  @@index([status])
+  @@index([visitorId])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  emailId   String?
+  email     Email?   @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  kind      String // AI | CRM | SEND | HUMAN | SYSTEM | ERROR
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([emailId])
+}
+
+model GoogleConnection {
+  id           String   @id @default("default")
+  email        String
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  updatedAt    DateTime @updatedAt
+}
+
+model UsageCounter {
+  key   String @id // e.g. ai:2026-11-23, send:2026-11-23, send:2026-11-23:person@x.com
+  count Int    @default(0)
+}
