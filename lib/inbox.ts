@@ -1,11 +1,14 @@
 import type { Email } from "@prisma/client";
 import { db } from "./db";
-import { SAMPLE_EMAILS } from "./samples";
+import { config } from "./config";
+import { SAMPLE_EMAILS, liveSampleEmail } from "./samples";
 
 export async function seedSamples() {
   await db.email.deleteMany({ where: { source: "SAMPLE" } });
   const now = Date.now();
-  for (const s of SAMPLE_EMAILS) {
+  const { name, email } = config.demoSender;
+  const samples = email ? [liveSampleEmail(name, email), ...SAMPLE_EMAILS] : SAMPLE_EMAILS;
+  for (const s of samples) {
     await db.email.create({
       data: {
         source: "SAMPLE",

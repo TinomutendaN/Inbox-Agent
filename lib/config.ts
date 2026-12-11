@@ -19,6 +19,12 @@ export const config = {
     inboxEmail: process.env.INBOX_EMAIL || "hello@brightleaf.example.com",
   },
 
+  // A real person added to the sample inbox, so approving their email sends a real reply.
+  demoSender: {
+    name: process.env.DEMO_SENDER_NAME || "",
+    email: (process.env.DEMO_SENDER_EMAIL || "").trim().toLowerCase(),
+  },
+
   openai: {
     apiKey: process.env.OPENAI_API_KEY || "",
     model: process.env.OPENAI_MODEL || "gpt-4.1",

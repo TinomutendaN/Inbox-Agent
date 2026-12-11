@@ -134,3 +134,25 @@ I run a small web hosting company and my clients often ask me for marketing help
 Cheers`,
   },
 ];
+
+/** A sample email from a real address, so approving it sends a real reply. */
+export function liveSampleEmail(name: string, email: string) {
+  const fromName = name.trim() || email.split("@")[0];
+  const firstName = fromName.split(/\s+/)[0];
+  return {
+    fromName,
+    fromEmail: email,
+    subject: "Marketing help for our accounting practice",
+    body: `Hi,
+
+I run a small accounting practice with 6 staff. Most of our clients find us through word of mouth, but that has slowed down and we'd like to be easier to find online.
+
+We're looking for a refreshed website and someone to run Google Ads for us. Our budget is about $1,500-$2,000 a month.
+
+What would the first step be? Could we have a quick call this week?
+
+Thanks,
+${firstName}`,
+    minutesAgo: 3,
+  };
+}

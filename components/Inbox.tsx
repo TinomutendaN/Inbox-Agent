@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type ListItem, type Status, timeAgo } from "./types";
 import { CategoryBadge, PriorityDot, StatusBadge } from "./Badges";
 import EmailPanel from "./EmailPanel";
-import SimulateModal from "./SimulateModal";
 import OperatorModal from "./OperatorModal";
 import ActivityDrawer from "./ActivityDrawer";
 
@@ -30,7 +29,6 @@ export default function Inbox() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [sorting, setSorting] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [showSimulate, setShowSimulate] = useState(false);
   const [showOperator, setShowOperator] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -162,16 +160,13 @@ export default function Inbox() {
           <button className="btn-ghost" onClick={() => (status?.isOperator ? action("logout", () => api("/api/operator", { method: "DELETE" }), "Operator mode off.") : setShowOperator(true))}>
             {status?.isOperator ? "Operator · Lock" : "Operator"}
           </button>
-          <button className="btn-primary" onClick={() => setShowSimulate(true)}>
-            + Send a test email
-          </button>
         </div>
       </header>
 
       {/* How it works */}
       <section className="mt-5 grid gap-3 sm:grid-cols-4">
         {[
-          ["1", "Email arrives", "From the sample inbox, your test email or Gmail"],
+          ["1", "Email arrives", "From the sample inbox or Gmail"],
           ["2", "AI sorts it", "Category, priority, contact details and a draft reply"],
           ["3", "A person approves", "Edit the reply and CRM changes, then approve"],
           ["4", "HubSpot and send", "Contact updated, email logged, reply delivered"],
@@ -316,18 +311,6 @@ export default function Inbox() {
         </section>
       </main>
 
-      {showSimulate && (
-        <SimulateModal
-          onClose={() => setShowSimulate(false)}
-          onCreated={async (id) => {
-            setShowSimulate(false);
-            setFilter("all");
-            await load();
-            setSelected(id);
-            setToast("Test email received. The AI is sorting it now.");
-          }}
-        />
-      )}
       {showOperator && (
         <OperatorModal
           enabled={Boolean(status?.operatorLogin)}
